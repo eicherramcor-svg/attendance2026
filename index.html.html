@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Ramcor Garapati Attendance</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0b0f1a;
+  --bg2:#111827;
+  --surface:#161d2e;
+  --card:#1c2538;
+  --card2:#212d42;
+  --border:#2a3550;
+  --border2:#354060;
+  --gold:#f0b429;
+  --gold2:#fcd34d;
+  --blue:#3b82f6;
+  --green:#10b981;
+  --red:#ef4444;
+  --orange:#f97316;
+  --text:#e8edf5;
+  --text2:#a0aec0;
+  --text3:#64748b;
+  --r:14px;
+  --r2:10px;
+  --shadow:0 4px 20px rgba(0,0,0,0.4);
+}
+html,body{height:100%;overflow:hidden;font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text)}
+
+.shell{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;background:var(--bg);overflow:hidden;position:relative}
+
+/* HEADER */
+.hdr{background:var(--bg2);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;border-bottom:1px solid var(--border);gap:8px}
+.hdr-brand{display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;background:linear-gradient(135deg,var(--gold),var(--orange));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;font-weight:900}
+.hdr-text h1{color:var(--text);font-size:13px;font-weight:800;line-height:1.2;letter-spacing:0.2px}
+.hdr-text p{color:var(--text3);font-size:9px;margin-top:1px;font-weight:500}
+.hdr-clock strong{display:block;color:var(--gold);font-size:15px;font-weight:700;font-family:'JetBrains Mono',monospace;text-align:right}
+.hdr-clock span{color:var(--text3);font-size:9px;display:block;text-align:right}
+
+/* SCREENS */
+.screens{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.screen{display:none;padding:14px;animation:fadeUp 0.22s ease}
+.screen.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* BOTTOM NAV */
+.bnav{display:flex;background:var(--bg2);flex-shrink:0;border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom,0px)}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 4px 7px;cursor:pointer;gap:3px;border:none;background:none;color:var(--text3);font-family:'Outfit',sans-serif;font-size:9px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;transition:color 0.2s;position:relative}
+.nb.active{color:var(--gold)}
+.nb.active::before{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;background:var(--gold);border-radius:0 0 3px 3px}
+.nb svg{width:19px;height:19px;stroke-width:2}
+
+/* CARD */
+.card{background:var(--card);border-radius:var(--r);padding:15px;margin-bottom:12px;border:1px solid var(--border)}
+.card-hd{font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:13px;display:flex;align-items:center;gap:6px}
+.card-hd .badge{background:var(--gold);color:#000;font-size:8px;padding:2px 6px;border-radius:10px;font-weight:900}
+
+/* HERO BANNER */
+.hero{background:linear-gradient(135deg,#0f1e3d 0%,#1a2d54 50%,#0d1a30 100%);border-radius:var(--r);padding:18px;margin-bottom:12px;border:1px solid var(--border2);position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(240,180,41,0.12) 0%,transparent 70%)}
+.hero h2{font-size:21px;font-weight:900;color:var(--text);margin-bottom:4px;line-height:1.2}
+.hero p{font-size:11px;color:var(--text2);line-height:1.6;margin-bottom:12px}
+.hero-pill{display:inline-flex;align-items:center;gap:5px;background:rgba(240,180,41,0.12);border:1px solid rgba(240,180,41,0.3);border-radius:20px;padding:5px 12px;font-size:10px;font-weight:700;color:var(--gold)}
+
+/* STATS */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px 10px;text-align:center}
+.stat-box strong{display:block;font-size:24px;font-weight:900;color:var(--text);line-height:1}
+.stat-box span{font-size:9px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:0.8px;margin-top:3px;display:block}
+.stat-box.s-in strong{color:var(--green)}
+.stat-box.s-out strong{color:var(--red)}
+
+/* FORMS */
+.fg{margin-bottom:10px}
+.fg label{display:block;font-size:9px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
+.fg input,.fg select{width:100%;padding:11px 13px;border:1.5px solid var(--border2);border-radius:9px;font-size:13px;font-family:'Outfit',sans-serif;font-weight:600;color:var(--text);background:var(--card2);transition:border-color 0.2s;-webkit-appearance:none}
+.fg input:focus,.fg select:focus{outline:none;border-color:var(--gold)}
+.fg input::placeholder{color:var(--text3)}
+.fg select option{background:var(--card2);color:var(--text)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* BUTTONS */
+.btn{width:100%;padding:13px;border:none;border-radius:10px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:transform 0.1s,filter 0.15s;letter-spacing:0.3px;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn:active{transform:scale(0.97)}
+.btn:disabled{opacity:0.3;pointer-events:none;cursor:not-allowed}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--orange));color:#000}
+.btn-green{background:var(--green);color:#fff}
+.btn-red{background:var(--red);color:#fff}
+.btn-dark{background:var(--card2);color:var(--text);border:1.5px solid var(--border2)}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-sm{padding:9px 13px;font-size:12px;width:auto;border-radius:8px}
+.btn-row{display:flex;gap:8px;margin-top:10px}
+.btn-row .btn{flex:1}
+
+/* CAMERA */
+.cam-wrap{position:relative;width:100%;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:4/3;border:1px solid var(--border2)}
+.cam-wrap video{width:100%;height:100%;object-fit:cover;display:block}
+.cam-wrap canvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+.cam-corners span{position:absolute;width:22px;height:22px;border-style:solid;border-color:var(--gold);border-width:0}
+.cam-corners span:nth-child(1){top:8px;left:8px;border-top-width:3px;border-left-width:3px;border-radius:3px 0 0 0}
+.cam-corners span:nth-child(2){top:8px;right:8px;border-top-width:3px;border-right-width:3px;border-radius:0 3px 0 0}
+.cam-corners span:nth-child(3){bottom:8px;left:8px;border-bottom-width:3px;border-left-width:3px;border-radius:0 0 0 3px}
+.cam-corners span:nth-child(4){bottom:8px;right:8px;border-bottom-width:3px;border-right-width:3px;border-radius:0 0 3px 0}
+.scan-line{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:scan 2.5s ease-in-out infinite;pointer-events:none}
+@keyframes scan{0%,100%{top:10%}50%{top:88%}}
+.cam-foot{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.8));padding:18px 12px 10px;text-align:center;font-size:11px;font-weight:700;color:#fff;letter-spacing:0.3px;pointer-events:none}
+
+/* FACE CHIP */
+.face-chip{display:flex;align-items:center;gap:9px;padding:10px 13px;border-radius:10px;margin-top:10px;font-size:12px;font-weight:700;border:1.5px solid;transition:all 0.3s}
+.fc-idle{background:rgba(100,116,139,0.08);border-color:var(--border2);color:var(--text3)}
+.fc-found{background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.4);color:#6ee7b7}
+.fc-known{background:rgba(59,130,246,0.1);border-color:rgba(59,130,246,0.4);color:#93c5fd}
+.fc-unknown{background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.4);color:#fca5a5}
+.fc-dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex-shrink:0}
+.fc-found .fc-dot,.fc-known .fc-dot{animation:blink 1.2s ease infinite}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.3;transform:scale(0.7)}}
+
+/* SUCCESS */
+.suc-card{background:linear-gradient(135deg,#064e3b,#065f46);border-radius:var(--r);padding:20px;color:#fff;text-align:center;margin-bottom:10px;border:1px solid rgba(16,185,129,0.3)}
+.suc-card .tick{font-size:42px;margin-bottom:8px;line-height:1}
+.suc-card h3{font-size:18px;font-weight:900;margin-bottom:4px}
+.suc-card p{font-size:12px;opacity:0.7;margin-bottom:12px}
+.suc-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.suc-item{background:rgba(255,255,255,0.1);border-radius:9px;padding:9px}
+.suc-item span{display:block;font-size:8px;opacity:0.6;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:2px}
+.suc-item strong{font-size:12px;font-weight:800;word-break:break-word}
+
+/* LOG */
+.log-item{display:flex;align-items:center;gap:10px;padding:11px 12px;background:var(--card);border-radius:11px;margin-bottom:7px;border:1px solid var(--border)}
+.log-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;flex-shrink:0}
+.av-in{background:rgba(16,185,129,0.15);color:var(--green)}
+.av-out{background:rgba(239,68,68,0.12);color:var(--red)}
+.log-body{flex:1;min-width:0}
+.log-body strong{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.log-body span{font-size:10px;color:var(--text3)}
+.log-badge{padding:4px 9px;border-radius:20px;font-size:10px;font-weight:800;flex-shrink:0}
+.lb-in{background:rgba(16,185,129,0.15);color:var(--green)}
+.lb-out{background:rgba(239,68,68,0.12);color:var(--red)}
+
+/* EMP CHIP */
+.emp-chip{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--card2);border-radius:10px;margin-bottom:7px;border:1px solid var(--border)}
+.ec-info strong{display:block;font-size:13px;font-weight:700;color:var(--text)}
+.ec-info span{font-size:10px;color:var(--text3)}
+.ec-del{background:rgba(239,68,68,0.15);color:var(--red);border:1px solid rgba(239,68,68,0.3);border-radius:7px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif}
+
+/* ALERTS */
+.alert{padding:10px 13px;border-radius:9px;font-size:11px;font-weight:600;margin-bottom:11px;line-height:1.6;border:1px solid}
+.a-info{background:rgba(59,130,246,0.08);border-color:rgba(59,130,246,0.25);color:#93c5fd}
+.a-warn{background:rgba(249,115,22,0.08);border-color:rgba(249,115,22,0.25);color:#fdba74}
+.a-ok{background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.25);color:#6ee7b7}
+.a-err{background:rgba(239,68,68,0.08);border-color:rgba(239,68,68,0.25);color:#fca5a5}
+
+/* LOADER */
+.ldr-bar{height:3px;background:var(--border2);border-radius:3px;overflow:hidden;margin:8px 0}
+.ldr-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--gold));border-radius:3px;animation:ldr 1.8s ease-in-out infinite}
+@keyframes ldr{0%{width:5%}60%{width:80%}100%{width:100%}}
+.ldr-txt{font-size:11px;color:var(--text3);font-weight:600;text-align:center}
+
+/* SETUP STEPS */
+.step{display:flex;gap:12px;padding:13px;background:var(--card2);border-radius:11px;margin-bottom:8px;align-items:flex-start;border:1px solid var(--border)}
+.step-n{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--orange));color:#000;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;flex-shrink:0;margin-top:1px}
+.step-body h4{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px}
+.step-body p{font-size:11px;color:var(--text2);line-height:1.6}
+pre.code{background:#0a0f1e;color:#7dd3fc;padding:12px;border-radius:9px;font-size:9.5px;line-height:1.9;overflow-x:auto;margin-top:8px;font-family:'JetBrains Mono',monospace;white-space:pre-wrap;word-break:break-all;border:1px solid var(--border)}
+.company-tag{display:inline-block;padding:3px 8px;border-radius:20px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;margin-right:4px;margin-bottom:4px}
+.tag-ramcor{background:rgba(59,130,246,0.2);color:#93c5fd;border:1px solid rgba(59,130,246,0.3)}
+.tag-garapati-auto{background:rgba(16,185,129,0.15);color:#6ee7b7;border:1px solid rgba(16,185,129,0.25)}
+.tag-garapati-petrol{background:rgba(249,115,22,0.15);color:#fdba74;border:1px solid rgba(249,115,22,0.25)}
+
+.divider{height:1px;background:var(--border);margin:12px 0}
+.hidden{display:none!important}
+.mt10{margin-top:10px}
+.mt12{margin-top:12px}
+.txt-small{font-size:11px;color:var(--text3);line-height:1.6}
+.bold{font-weight:700;color:var(--text)}
+
+/* GPS TRACKER */
+.gps-bar{display:flex;align-items:center;gap:9px;padding:10px 13px;border-radius:10px;border:1.5px solid;margin-bottom:10px;font-size:12px;font-weight:600;transition:all 0.3s}
+.gps-idle   {background:rgba(100,116,139,0.08);border-color:var(--border2);color:var(--text3)}
+.gps-getting{background:rgba(249,115,22,0.08);border-color:rgba(249,115,22,0.35);color:#fdba74}
+.gps-ok     {background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.35);color:#6ee7b7}
+.gps-fail   {background:rgba(239,68,68,0.08);border-color:rgba(239,68,68,0.3);color:#fca5a5}
+.gps-dot{width:9px;height:9px;border-radius:50%;background:currentColor;flex-shrink:0}
+.gps-ok .gps-dot{animation:blink 1.4s ease infinite}
+.gps-getting .gps-dot{animation:spin-dot 0.8s linear infinite}
+@keyframes spin-dot{to{transform:rotate(360deg)}}
+.gps-coords{font-size:9.5px;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-top:2px;display:block;line-height:1.5}
+.gps-map-btn{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;background:rgba(59,130,246,0.15);color:#93c5fd;border:1px solid rgba(59,130,246,0.3);cursor:pointer;text-decoration:none;margin-top:5px}
+.gps-map-btn:hover{background:rgba(59,130,246,0.25)}
+.log-gps{font-size:9.5px;color:var(--text3);margin-top:2px;display:flex;align-items:center;gap:4px}
+.log-gps a{color:#60a5fa;text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdr-brand">
+      <div class="logo">🏛️</div>
+      <div class="hdr-text">
+        <h1>Ramcor Garapati</h1>
+        <p>Attendance Management System</p>
+      </div>
+    </div>
+    <div class="hdr-clock">
+      <strong id="hdr-clock">--:--</strong>
+      <span id="hdr-date">—</span>
+    </div>
+  </div>
+
+  <!-- SCREENS -->
+  <div class="screens">
+
+    <!-- HOME -->
+    <div id="scr-home" class="screen active">
+      <div class="hero">
+        <h2>Good day! 👋</h2>
+        <p>Face-verified attendance for Ramcor, Garapati Autoventures & Garapati Petrol across all branches and districts.</p>
+        <div class="hero-pill">📅 <span id="home-date">Loading…</span></div>
+      </div>
+
+      <div id="home-loader" class="card">
+        <div class="card-hd">⚙️ Loading Face Recognition AI</div>
+        <div class="ldr-bar"><div class="ldr-fill"></div></div>
+        <div class="ldr-txt" id="loader-msg">Initialising models — please wait…</div>
+      </div>
+
+      <div id="home-ready" class="alert a-ok hidden">✅ Face Recognition AI ready! Tap <strong>Attend</strong> to mark attendance.</div>
+
+      <div class="card">
+        <div class="card-hd">⚡ Quick Actions</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn btn-gold" onclick="goTo('attendance')">📷 Mark My Attendance</button>
+          <button class="btn btn-dark" onclick="goTo('register')">➕ Register New Employee</button>
+          <button class="btn btn-dark" onclick="goTo('log')">📋 Today's Attendance Log</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">📊 Today's Summary</div>
+        <div class="stat-row">
+          <div class="stat-box"><strong id="qs-total">0</strong><span>Total</span></div>
+          <div class="stat-box s-in"><strong id="qs-in">0</strong><span>IN</span></div>
+          <div class="stat-box s-out"><strong id="qs-out">0</strong><span>OUT</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">🏢 Organisation Structure</div>
+        <p class="txt-small" style="margin-bottom:8px">All companies & branches managed in this system:</p>
+        <div>
+          <p class="txt-small"><span class="company-tag tag-ramcor">Ramcor</span><span class="bold"> Eicher</span> — Krishna, Guntur, Palnadu, West Godavari</p>
+          <p class="txt-small mt10"><span class="company-tag tag-ramcor">Ramcor</span><span class="bold"> Atul</span> — Krishna, Guntur, Palnadu, West Godavari, Visakhapatnam</p>
+          <p class="txt-small mt10"><span class="company-tag tag-ramcor">Ramcor</span><span class="bold"> JEM</span> — Krishna, Guntur</p>
+          <p class="txt-small mt10"><span class="company-tag tag-garapati-auto">Garapati Autoventures</span><span class="bold"> TVS</span> — Krishna, Guntur, Palnadu, West Godavari, Visakhapatnam</p>
+          <p class="txt-small mt10"><span class="company-tag tag-garapati-auto">Garapati Autoventures</span><span class="bold"> Polaris</span> — Krishna, Guntur, Palnadu, West Godavari, Visakhapatnam</p>
+          <p class="txt-small mt10"><span class="company-tag tag-garapati-petrol">Garapati Petrol</span><span class="bold"> Petrol &amp; Diesel Station</span> — Krishna, Guntur</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MARK ATTENDANCE -->
+    <div id="scr-attendance" class="screen">
+
+      <div id="att-loading" class="alert a-warn hidden">⏳ AI models still loading… please wait a moment before scanning.</div>
+
+      <div class="card">
+        <div class="card-hd">📷 Face Scanner
+          <span class="badge" id="face-count-badge">0 Registered</span>
+        </div>
+
+        <div class="cam-wrap" id="att-cam-wrap">
+          <video id="att-video" autoplay muted playsinline></video>
+          <canvas id="att-canvas"></canvas>
+          <div class="cam-corners"><span></span><span></span><span></span><span></span></div>
+          <div class="scan-line" id="att-scan-line"></div>
+          <div class="cam-foot" id="cam-foot">Tap Start Camera below</div>
+        </div>
+
+        <div class="face-chip fc-idle" id="face-chip">
+          <div class="fc-dot"></div>
+          <span id="face-chip-txt">No face detected — look at the camera</span>
+        </div>
+
+        <button class="btn btn-dark mt10" onclick="startAttCam()" id="btn-start-cam">▶ Start Camera</button>
+
+        <!-- GPS STATUS BAR -->
+        <div class="gps-bar gps-idle mt10" id="gps-bar">
+          <div class="gps-dot"></div>
+          <div style="flex:1;min-width:0">
+            <span id="gps-bar-txt">📍 GPS not acquired yet</span>
+            <span class="gps-coords" id="gps-coords" style="display:none"></span>
+          </div>
+          <button class="btn btn-dark btn-sm" onclick="acquireGPS()" id="btn-gps" style="width:auto;padding:6px 11px;font-size:11px">📡 Get GPS</button>
+        </div>
+      </div>
+
+      <!-- RECOGNIZED AUTO-FILLED CARD -->
+      <div class="card" id="att-recognized-card" style="display:none">
+        <div class="card-hd">👤 Recognized Employee</div>
+        <div style="display:flex;align-items:center;gap:12px;padding:8px;background:rgba(59,130,246,0.08);border-radius:10px;border:1px solid rgba(59,130,246,0.2)">
+          <div style="width:44px;height:44px;border-radius:50%;background:rgba(59,130,246,0.2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">👤</div>
+          <div>
+            <div style="font-size:15px;font-weight:800;color:var(--text)" id="rec-name">—</div>
+            <div style="font-size:11px;color:var(--text3)" id="rec-details">—</div>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:12px">
+          <button class="btn btn-green" id="btn-in-recognized" onclick="markAttRecognized('IN')" disabled>✅ CHECK IN</button>
+          <button class="btn btn-red" id="btn-out-recognized" onclick="markAttRecognized('OUT')" disabled>🚪 CHECK OUT</button>
+        </div>
+      </div>
+
+      <!-- MANUAL CARD (shown when face not in system or unknown) -->
+      <div class="card" id="att-manual-card">
+        <div class="card-hd">📝 Employee Details <span style="color:var(--red);font-size:9px;font-weight:700">(FACE NOT REGISTERED — Register First)</span></div>
+        <div class="alert a-warn" id="att-manual-warn">⚠️ Face not recognized in system. Please register your face first, or fill details manually if allowed by admin.</div>
+
+        <div class="fg">
+          <label>Organisation *</label>
+          <select id="att-org" onchange="updateBrand('att')">
+            <option value="">— Select Organisation —</option>
+            <option value="Ramcor">Ramcor</option>
+            <option value="Garapati Autoventures Pvt Ltd">Garapati Autoventures Pvt Ltd</option>
+            <option value="Garapati Petrol &amp; Diesel Station">Garapati Petrol &amp; Diesel Station</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Brand / Division *</label>
+          <select id="att-brand" onchange="updateBranch('att')">
+            <option value="">— Select Brand —</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>District / Location *</label>
+          <select id="att-district">
+            <option value="">— Select District —</option>
+          </select>
+        </div>
+        <div class="row2">
+          <div class="fg"><label>Employee ID *</label><input type="text" id="att-empid" placeholder="EMP001"></div>
+          <div class="fg"><label>Full Name *</label><input type="text" id="att-name" placeholder="Full name"></div>
+        </div>
+        <div class="row2">
+          <div class="fg"><label>Designation</label><input type="text" id="att-desig" placeholder="e.g. Mechanic"></div>
+          <div class="fg"><label>Mobile</label><input type="tel" id="att-mobile" placeholder="10-digit"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-green" id="btn-in-manual" onclick="markAttManual('IN')" disabled>✅ IN</button>
+          <button class="btn btn-red" id="btn-out-manual" onclick="markAttManual('OUT')" disabled>🚪 OUT</button>
+        </div>
+      </div>
+
+      <!-- SUCCESS RESULT -->
+      <div id="att-result" class="hidden">
+        <div class="suc-card">
+          <div class="tick" id="suc-icon">✅</div>
+          <h3 id="suc-title">Checked IN</h3>
+          <p id="suc-sub">—</p>
+          <div class="suc-grid">
+            <div class="suc-item"><span>Employee ID</span><strong id="suc-id">—</strong></div>
+            <div class="suc-item"><span>Organisation</span><strong id="suc-org">—</strong></div>
+            <div class="suc-item"><span>Brand</span><strong id="suc-brand">—</strong></div>
+            <div class="suc-item"><span>District</span><strong id="suc-district">—</strong></div>
+            <div class="suc-item"><span>Time</span><strong id="suc-time">—</strong></div>
+            <div class="suc-item"><span>Date</span><strong id="suc-date">—</strong></div>
+            <div class="suc-item"><span>Latitude</span><strong id="suc-lat">—</strong></div>
+            <div class="suc-item"><span>Longitude</span><strong id="suc-lng">—</strong></div>
+          </div>
+          <div id="suc-gps-row" style="margin-top:10px;text-align:center;display:none">
+            <a id="suc-map-link" href="#" target="_blank" class="gps-map-btn">🗺 View on Google Maps</a>
+            <div style="font-size:9px;opacity:0.55;margin-top:4px" id="suc-acc"></div>
+          </div>
+        </div>
+        <button class="btn btn-dark" onclick="resetAttResult()">Mark Another</button>
+      </div>
+
+    <!-- REGISTER -->
+    <div id="scr-register" class="screen">
+      <div class="alert a-info">ℹ️ Register each employee's face once. During attendance, the system will automatically recognize and fill their details.</div>
+
+      <div class="card">
+        <div class="card-hd">📷 Capture Face Photo</div>
+        <div class="cam-wrap">
+          <video id="reg-video" autoplay muted playsinline></video>
+          <canvas id="reg-canvas-overlay"></canvas>
+          <div class="cam-corners"><span></span><span></span><span></span><span></span></div>
+          <div class="cam-foot" id="reg-cam-foot">Tap Camera below to start</div>
+        </div>
+        <canvas id="reg-snap" class="hidden" style="width:100%;border-radius:10px;margin-top:10px;border:1px solid var(--border)"></canvas>
+        <p class="ldr-txt mt10" id="reg-status">Position face clearly in frame with good lighting</p>
+        <div class="btn-row mt10">
+          <button class="btn btn-dark btn-sm" onclick="startRegCam()">▶ Camera</button>
+          <button class="btn btn-gold btn-sm" id="btn-cap" onclick="captureReg()" disabled>📸 Capture</button>
+          <button class="btn btn-green btn-sm" id="btn-save" onclick="saveReg()" disabled>💾 Save</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">📝 Employee Information</div>
+
+        <div class="row2">
+          <div class="fg"><label>Employee ID *</label><input type="text" id="reg-empid" placeholder="EMP001"></div>
+          <div class="fg"><label>Full Name *</label><input type="text" id="reg-name" placeholder="Full name"></div>
+        </div>
+
+        <div class="fg">
+          <label>Organisation *</label>
+          <select id="reg-org" onchange="updateBrand('reg')">
+            <option value="">— Select Organisation —</option>
+            <option value="Ramcor">Ramcor</option>
+            <option value="Garapati Autoventures Pvt Ltd">Garapati Autoventures Pvt Ltd</option>
+            <option value="Garapati Petrol &amp; Diesel Station">Garapati Petrol &amp; Diesel Station</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Brand / Division *</label>
+          <select id="reg-brand" onchange="updateBranch('reg')">
+            <option value="">— Select Brand —</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>District / Location *</label>
+          <select id="reg-district">
+            <option value="">— Select District —</option>
+          </select>
+        </div>
+
+        <div class="row2">
+          <div class="fg"><label>Designation *</label><input type="text" id="reg-desig" placeholder="e.g. Mechanic"></div>
+          <div class="fg"><label>Mobile</label><input type="tel" id="reg-mobile" placeholder="10-digit"></div>
+        </div>
+        <div class="fg"><label>Email</label><input type="email" id="reg-email" placeholder="email@example.com"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">👥 Registered Employees <span class="badge" id="reg-count">0</span></div>
+
+        <div style="display:flex;gap:7px;margin-bottom:10px">
+          <input type="text" id="reg-search" placeholder="Search by name, ID…" style="flex:1;padding:8px 11px;border:1.5px solid var(--border2);border-radius:8px;font-size:12px;font-family:'Outfit',sans-serif;color:var(--text);background:var(--card2)" oninput="loadRegList()">
+        </div>
+
+        <div id="reg-list"><p class="ldr-txt" style="padding:16px">No employees registered yet</p></div>
+      </div>
+    </div>
+
+    <!-- LOG -->
+    <div id="scr-log" class="screen">
+      <div class="stat-row">
+        <div class="stat-box"><strong id="ls-total">0</strong><span>Total</span></div>
+        <div class="stat-box s-in"><strong id="ls-in">0</strong><span>IN</span></div>
+        <div class="stat-box s-out"><strong id="ls-out">0</strong><span>OUT</span></div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+        <button class="btn btn-blue btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+        <button class="btn btn-dark btn-sm" onclick="clearLog()">🗑 Clear All</button>
+      </div>
+
+      <div style="display:flex;gap:7px;margin-bottom:10px">
+        <select id="log-filter-org" style="flex:1;padding:8px 10px;border:1.5px solid var(--border2);border-radius:8px;font-size:11px;font-family:'Outfit',sans-serif;color:var(--text);background:var(--card2)" onchange="renderLog()">
+          <option value="">All Organisations</option>
+          <option value="Ramcor">Ramcor</option>
+          <option value="Garapati Autoventures Pvt Ltd">Garapati Autoventures</option>
+          <option value="Garapati Petrol &amp; Diesel Station">Garapati Petrol</option>
+        </select>
+        <select id="log-filter-status" style="flex:1;padding:8px 10px;border:1.5px solid var(--border2);border-radius:8px;font-size:11px;font-family:'Outfit',sans-serif;color:var(--text);background:var(--card2)" onchange="renderLog()">
+          <option value="">All Status</option>
+          <option value="IN">IN Only</option>
+          <option value="OUT">OUT Only</option>
+        </select>
+      </div>
+
+      <div id="log-list"><p class="ldr-txt" style="padding:30px">No records yet</p></div>
+    </div>
+
+    <!-- SETUP -->
+    <div id="scr-setup" class="screen">
+      <div class="card">
+        <div class="card-hd">🔗 Google Sheets Integration</div>
+        <div class="alert a-info">Attendance records sync to Google Sheets automatically. Follow steps below to set up.</div>
+        <div class="fg">
+          <label>Apps Script Web App URL</label>
+          <input type="url" id="sheet-url" placeholder="https://script.google.com/macros/s/…">
+        </div>
+        <div id="url-msg" style="font-size:11px;font-weight:600;margin-bottom:10px;min-height:16px"></div>
+        <button class="btn btn-green" onclick="saveSheetUrl()">🔗 Connect Google Sheet</button>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">📋 Setup Guide</div>
+
+        <div class="step">
+          <div class="step-n">1</div>
+          <div class="step-body">
+            <h4>Create Google Sheet</h4>
+            <p>Go to <strong>sheets.google.com</strong> → New Sheet → Name: <em>AP Attendance</em><br>Headers auto-created by script. No manual setup needed — just deploy and connect.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-n">2</div>
+          <div class="step-body">
+            <h4>Open Apps Script</h4>
+            <p>In the sheet: <strong>Extensions → Apps Script</strong><br>Delete all existing code, paste the code below, press <strong>Ctrl+S</strong></p>
+            <pre class="code" id="apps-script-code">// ── Ramcor Garapati Attendance — Apps Script (GPS Edition) ─
+// Extensions → Apps Script → paste this → Deploy → Web App
+// Execute as: Me  |  Who has access: Anyone
+// ────────────────────────────────────────────────────────────
+
+var SHEET_NAME = 'Attendance';
+
+function doPost(e) {
+  try {
+    var ss    = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName(SHEET_NAME);
+
+    // Auto-create sheet with headers if missing
+    if (!sheet) {
+      sheet = ss.insertSheet(SHEET_NAME);
+      sheet.appendRow([
+        'Timestamp (IST)', 'Organisation', 'Brand',
+        'District', 'Emp ID', 'Name', 'Designation',
+        'Mobile', 'Status', 'Date', 'Time',
+        'Face Verified', 'Latitude', 'Longitude',
+        'Accuracy (m)', 'Maps Link'
+      ]);
+      sheet.setFrozenRows(1);
+      sheet.getRange(1,1,1,16)
+        .setFontWeight('bold')
+        .setBackground('#1a73e8')
+        .setFontColor('#ffffff');
+    }
+
+    var d = JSON.parse(e.postData.contents);
+
+    var lat  = d.latitude  || '';
+    var lng  = d.longitude || '';
+    var acc  = d.accuracy  || '';
+    var mapsLink = (lat && lng)
+      ? 'https://maps.google.com/?q=' + lat + ',' + lng
+      : '';
+
+    sheet.appendRow([
+      new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}),
+      d.organisation  || '',
+      d.brand         || '',
+      d.district      || '',
+      d.empid         || '',
+      d.name          || '',
+      d.designation   || '',
+      d.mobile        || '',
+      d.status        || '',
+      d.date          || '',
+      d.time          || '',
+      d.faceVerified ? 'YES' : 'NO',
+      lat, lng, acc,
+      mapsLink
+    ]);
+
+    // Make Maps Link clickable
+    if (mapsLink) {
+      var lastRow = sheet.getLastRow();
+      sheet.getRange(lastRow, 16)
+        .setFormula('=HYPERLINK("' + mapsLink + '","📍 View Map")');
+    }
+
+    return ContentService
+      .createTextOutput(JSON.stringify({result:'success'}))
+      .setMimeType(ContentService.MimeType.JSON);
+
+  } catch(err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({result:'error',message:err.toString()}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet(e) {
+  return ContentService
+    .createTextOutput(JSON.stringify({result:'ok',app:'AP Attendance GPS'}))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+            <button class="btn btn-dark btn-sm mt10" onclick="copyScript()">📋 Copy Code</button>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-n">3</div>
+          <div class="step-body">
+            <h4>Deploy as Web App</h4>
+            <p><strong>Deploy → New Deployment</strong><br>
+            Type: <strong>Web App</strong><br>
+            Execute as: <strong>Me</strong><br>
+            Who has access: <strong>Anyone</strong><br>
+            → Deploy → Authorize → Copy Web App URL → Paste above</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-n">4</div>
+          <div class="step-body">
+            <h4>Share with Employees</h4>
+            <p>Host this HTML on <strong>Google Sites</strong> or <strong>Netlify</strong> (free). Share link via WhatsApp. Employees open in Chrome. Each employee must first be registered (one-time face capture).</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-n">5</div>
+          <div class="step-body">
+            <h4>How It Works</h4>
+            <p>1. Admin registers employee face + details once.<br>
+            2. Employee opens app → Attend → Start Camera.<br>
+            3. AI recognizes their face → auto-fills name, ID, company, branch, location.<br>
+            4. Employee taps CHECK IN or CHECK OUT.<br>
+            5. Record saved locally + synced to Google Sheet.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">⚠️ Data Management</div>
+        <div class="alert a-warn" style="margin-bottom:10px">All employee registrations and logs are stored in this browser. Do not clear browser data. For backup, export CSV regularly.</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-dark btn-sm" onclick="exportRegistrations()">⬇ Export Registrations</button>
+          <button class="btn btn-dark btn-sm" onclick="importRegistrations()">⬆ Import Registrations</button>
+        </div>
+        <input type="file" id="import-file" accept=".json" class="hidden" onchange="handleImport(event)">
+      </div>
+    </div>
+
+  </div><!-- /screens -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bnav">
+    <button class="nb active" onclick="goTo('home')" id="nav-home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home
+    </button>
+    <button class="nb" onclick="goTo('attendance')" id="nav-attendance">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>Attend
+    </button>
+    <button class="nb" onclick="goTo('register')" id="nav-register">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>Register
+    </button>
+    <button class="nb" onclick="goTo('log')" id="nav-log">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Log
+    </button>
+    <button class="nb" onclick="goTo('setup')" id="nav-setup">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M12 2v2M12 20v2M20 12h2M2 12h2M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41"/></svg>Setup
+    </button>
+  </div>
+
+</div><!-- /shell -->
+
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// COMPANY / BRAND / DISTRICT STRUCTURE
+// ═══════════════════════════════════════════════════════════════════
+var ORG_STRUCTURE = {
+  "Ramcor": {
+    brands: ["Eicher", "Atul", "JEM"],
+    districts: {
+      "Eicher": ["Krishna", "Guntur", "Palnadu", "West Godavari"],
+      "Atul":   ["Krishna", "Guntur", "Palnadu", "West Godavari", "Visakhapatnam"],
+      "JEM":    ["Krishna", "Guntur"]
+    }
+  },
+  "Garapati Autoventures Pvt Ltd": {
+    brands: ["TVS", "Polaris"],
+    districts: {
+      "TVS":     ["Krishna", "Guntur", "Palnadu", "West Godavari", "Visakhapatnam"],
+      "Polaris": ["Krishna", "Guntur", "Palnadu", "West Godavari", "Visakhapatnam"]
+    }
+  },
+  "Garapati Petrol & Diesel Station": {
+    brands: ["Petrol & Diesel Station"],
+    districts: {
+      "Petrol & Diesel Station": ["Krishna", "Guntur"]
+    }
+  }
+};
+
+function updateBrand(prefix) {
+  var org = document.getElementById(prefix + '-org').value;
+  var brandSel = document.getElementById(prefix + '-brand');
+  var districtSel = document.getElementById(prefix + '-district');
+  brandSel.innerHTML = '<option value="">— Select Brand —</option>';
+  districtSel.innerHTML = '<option value="">— Select District —</option>';
+  if (!org || !ORG_STRUCTURE[org]) return;
+  ORG_STRUCTURE[org].brands.forEach(function(b) {
+    var o = document.createElement('option');
+    o.value = b;
+    o.textContent = b;
+    brandSel.appendChild(o);
+  });
+  // Auto-select if only one brand
+  if (ORG_STRUCTURE[org].brands.length === 1) {
+    brandSel.value = ORG_STRUCTURE[org].brands[0];
+    updateBranch(prefix);
+  }
+}
+
+function updateBranch(prefix) {
+  var org = document.getElementById(prefix + '-org').value;
+  var brand = document.getElementById(prefix + '-brand').value;
+  var districtSel = document.getElementById(prefix + '-district');
+  districtSel.innerHTML = '<option value="">— Select District —</option>';
+  if (!org || !brand || !ORG_STRUCTURE[org]) return;
+  var districts = ORG_STRUCTURE[org].districts[brand] || [];
+  districts.forEach(function(d) {
+    var o = document.createElement('option');
+    o.value = d;
+    o.textContent = d;
+    districtSel.appendChild(o);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════
+var modelsLoaded = false;
+var faceDetected = false;
+var recognizedEmployee = null;
+var attStream = null;
+var regStream = null;
+var detLoop = null;
+var regDescriptor = null;
+var registered = [];
+var logs = [];
+var sheetUrl = '';
+
+function loadState() {
+  try { registered = JSON.parse(localStorage.getItem('ap_reg_v2') || '[]'); } catch(e) { registered = []; }
+  try { logs = JSON.parse(localStorage.getItem('ap_log_v2') || '[]'); } catch(e) { logs = []; }
+  sheetUrl = localStorage.getItem('ap_sheet') || '';
+}
+loadState();
+
+// gpsData: captured fresh before each check-in/out
+var gpsData = null;
+
+// ═══════════════════════════════════════════════════════════════════
+// GPS TRACKER
+// ═══════════════════════════════════════════════════════════════════
+function setGpsBar(state, txt, coords) {
+  var bar   = document.getElementById('gps-bar');
+  var span  = document.getElementById('gps-bar-txt');
+  var coord = document.getElementById('gps-coords');
+  bar.className = 'gps-bar ' + state + ' mt10';
+  span.textContent = txt;
+  if (coords) { coord.textContent = coords; coord.style.display = 'block'; }
+  else        { coord.style.display = 'none'; }
+}
+
+function acquireGPS() {
+  if (!navigator.geolocation) {
+    setGpsBar('gps-fail', '❌ GPS not supported by this browser', '');
+    return;
+  }
+  setGpsBar('gps-getting', '🛰 Acquiring GPS location…', '');
+  document.getElementById('btn-gps').disabled = true;
+  document.getElementById('btn-gps').textContent = '⏳…';
+  navigator.geolocation.getCurrentPosition(
+    function(pos) {
+      gpsData = {
+        lat:      pos.coords.latitude.toFixed(6),
+        lng:      pos.coords.longitude.toFixed(6),
+        accuracy: Math.round(pos.coords.accuracy)
+      };
+      setGpsBar('gps-ok', '✅ GPS acquired — location locked',
+        gpsData.lat + ', ' + gpsData.lng + '  (±' + gpsData.accuracy + 'm)');
+      document.getElementById('btn-gps').disabled = false;
+      document.getElementById('btn-gps').textContent = '🔄 Refresh';
+    },
+    function(err) {
+      gpsData = null;
+      var reason = err.code === 1 ? 'Permission denied — allow location in browser'
+                 : err.code === 2 ? 'Signal unavailable — move to open area'
+                 : 'Timed out — try again';
+      setGpsBar('gps-fail', '❌ ' + reason, '');
+      document.getElementById('btn-gps').disabled = false;
+      document.getElementById('btn-gps').textContent = '📡 Retry GPS';
+    },
+    { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+  );
+}
+
+function autoAcquireGPS() {
+  gpsData = null;
+  if (!navigator.geolocation) {
+    setGpsBar('gps-fail', '❌ GPS not supported', '');
+    return;
+  }
+  setGpsBar('gps-getting', '🛰 Auto-acquiring GPS…', '');
+  document.getElementById('btn-gps').disabled = true;
+  document.getElementById('btn-gps').textContent = '⏳…';
+  navigator.geolocation.getCurrentPosition(
+    function(pos) {
+      gpsData = {
+        lat:      pos.coords.latitude.toFixed(6),
+        lng:      pos.coords.longitude.toFixed(6),
+        accuracy: Math.round(pos.coords.accuracy)
+      };
+      setGpsBar('gps-ok', '✅ GPS ready',
+        gpsData.lat + ', ' + gpsData.lng + '  (±' + gpsData.accuracy + 'm)');
+      document.getElementById('btn-gps').disabled = false;
+      document.getElementById('btn-gps').textContent = '🔄 Refresh';
+    },
+    function() {
+      setGpsBar('gps-idle', '📍 Auto GPS failed — tap "Get GPS" to retry', '');
+      document.getElementById('btn-gps').disabled = false;
+      document.getElementById('btn-gps').textContent = '📡 Get GPS';
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+  );
+}
+
+
+// ═══════════════════════════════════════════════════════════════════
+// CLOCK
+// ═══════════════════════════════════════════════════════════════════
+function tick() {
+  var n = new Date();
+  var fmt = {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true};
+  document.getElementById('hdr-clock').textContent =
+    n.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', hour12:true});
+  document.getElementById('hdr-date').textContent =
+    n.toLocaleDateString('en-IN', {day:'numeric', month:'short'});
+  document.getElementById('home-date').textContent =
+    n.toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+}
+setInterval(tick, 1000);
+tick();
+
+// ═══════════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════════════
+function goTo(name) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+  document.querySelectorAll('.nb').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById('scr-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  if (name === 'log') renderLog();
+  if (name === 'home') updateStats();
+  if (name === 'register') { loadRegList(); if (!regStream) startRegCam(); }
+  if (name === 'attendance') {
+    document.getElementById('face-count-badge').textContent = registered.length + ' Registered';
+    if (!modelsLoaded) {
+      document.getElementById('att-loading').classList.remove('hidden');
+    } else {
+      document.getElementById('att-loading').classList.add('hidden');
+    }
+    resetAttResult();
+    autoAcquireGPS();
+  }
+  if (name === 'setup') {
+    if (sheetUrl) document.getElementById('sheet-url').value = sheetUrl;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// LOAD FACE-API MODELS
+// ═══════════════════════════════════════════════════════════════════
+var MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model';
+
+function loadModels() {
+  setMsg('loader-msg', 'Loading Tiny Face Detector…');
+  faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL)
+    .then(function() {
+      setMsg('loader-msg', 'Loading Face Landmark model…');
+      return faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
+    })
+    .then(function() {
+      setMsg('loader-msg', 'Loading Face Recognition model…');
+      return faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+    })
+    .then(function() {
+      modelsLoaded = true;
+      document.getElementById('home-loader').classList.add('hidden');
+      document.getElementById('home-ready').classList.remove('hidden');
+      document.getElementById('att-loading').classList.add('hidden');
+    })
+    .catch(function(err) {
+      setMsg('loader-msg', 'Retrying… check internet connection.');
+      setTimeout(loadModels, 4000);
+    });
+}
+
+function setMsg(id, msg) {
+  var el = document.getElementById(id);
+  if (el) el.textContent = msg;
+}
+
+window.addEventListener('load', function() { setTimeout(loadModels, 600); });
+
+// ═══════════════════════════════════════════════════════════════════
+// HOME STATS
+// ═══════════════════════════════════════════════════════════════════
+function updateStats() {
+  document.getElementById('qs-total').textContent = logs.length;
+  document.getElementById('qs-in').textContent = logs.filter(function(r) { return r.status === 'IN'; }).length;
+  document.getElementById('qs-out').textContent = logs.filter(function(r) { return r.status === 'OUT'; }).length;
+}
+updateStats();
+
+// ═══════════════════════════════════════════════════════════════════
+// ATTENDANCE CAMERA & FACE DETECTION
+// ═══════════════════════════════════════════════════════════════════
+function startAttCam() {
+  navigator.mediaDevices.getUserMedia({
+    video: {facingMode: 'user', width: {ideal: 640}, height: {ideal: 480}}
+  }).then(function(stream) {
+    attStream = stream;
+    var v = document.getElementById('att-video');
+    v.srcObject = stream;
+    v.onloadedmetadata = function() {
+      document.getElementById('cam-foot').textContent = 'Scanning for face…';
+      document.getElementById('btn-start-cam').innerHTML = '🔄 Camera Active';
+      document.getElementById('btn-start-cam').disabled = true;
+      if (modelsLoaded) startDetection();
+      else {
+        // retry when ready
+        var wait = setInterval(function() {
+          if (modelsLoaded) { clearInterval(wait); startDetection(); }
+        }, 500);
+      }
+    };
+  }).catch(function(err) {
+    document.getElementById('cam-foot').textContent = '❌ Camera blocked — allow access in browser settings';
+  });
+}
+
+function startDetection() {
+  if (detLoop) clearInterval(detLoop);
+  detLoop = setInterval(detectFaces, 800);
+}
+
+function detectFaces() {
+  var v = document.getElementById('att-video');
+  var c = document.getElementById('att-canvas');
+  if (!v || !v.videoWidth) return;
+  c.width = v.videoWidth;
+  c.height = v.videoHeight;
+  faceapi.detectAllFaces(v, new faceapi.TinyFaceDetectorOptions({inputSize: 224}))
+    .withFaceLandmarks()
+    .withFaceDescriptors()
+    .then(function(dets) {
+      var ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      faceapi.draw.drawDetections(c, dets);
+
+      if (dets.length > 0) {
+        faceDetected = true;
+        var match = (dets[0].descriptor && registered.length > 0)
+          ? matchFace(dets[0].descriptor) : null;
+
+        if (match) {
+          // KNOWN EMPLOYEE
+          recognizedEmployee = match;
+          setChip('fc-known', '✓ Recognized: ' + match.name + ' (' + match.empid + ')');
+          document.getElementById('cam-foot').textContent = 'Face recognized!';
+          showRecognizedCard(match);
+          document.getElementById('att-recognized-card').style.display = 'block';
+          document.getElementById('att-manual-card').style.display = 'none';
+          document.getElementById('btn-in-recognized').disabled = false;
+          document.getElementById('btn-out-recognized').disabled = false;
+        } else if (registered.length === 0) {
+          // No one registered yet
+          recognizedEmployee = null;
+          setChip('fc-found', 'Face found — no employees registered yet');
+          document.getElementById('cam-foot').textContent = 'Face detected';
+          document.getElementById('att-recognized-card').style.display = 'none';
+          document.getElementById('att-manual-card').style.display = 'block';
+          enableManualButtons(true);
+        } else {
+          // Face not in system
+          recognizedEmployee = null;
+          setChip('fc-unknown', '⚠ Face NOT in system — register first!');
+          document.getElementById('cam-foot').textContent = 'Unknown face detected';
+          document.getElementById('att-recognized-card').style.display = 'none';
+          document.getElementById('att-manual-card').style.display = 'block';
+          enableManualButtons(true);
+        }
+      } else {
+        faceDetected = false;
+        recognizedEmployee = null;
+        setChip('fc-idle', 'No face detected — look at the camera');
+        document.getElementById('cam-foot').textContent = 'Scanning for face…';
+        document.getElementById('btn-in-recognized').disabled = true;
+        document.getElementById('btn-out-recognized').disabled = true;
+        enableManualButtons(false);
+      }
+    });
+}
+
+function enableManualButtons(enabled) {
+  document.getElementById('btn-in-manual').disabled = !enabled;
+  document.getElementById('btn-out-manual').disabled = !enabled;
+}
+
+function setChip(cls, text) {
+  var c = document.getElementById('face-chip');
+  c.className = 'face-chip ' + cls;
+  document.getElementById('face-chip-txt').textContent = text;
+}
+
+function showRecognizedCard(emp) {
+  document.getElementById('rec-name').textContent = emp.name;
+  document.getElementById('rec-details').textContent =
+    [emp.empid, emp.organisation, emp.brand, emp.district, emp.designation]
+      .filter(Boolean).join(' · ');
+}
+
+// Face matching — euclidean distance threshold 0.52
+function matchFace(descriptor) {
+  var best = null;
+  var bestDist = 0.52;
+  for (var i = 0; i < registered.length; i++) {
+    var e = registered[i];
+    if (!e.descriptor || e.descriptor.length === 0) continue;
+    try {
+      var d = faceapi.euclideanDistance(
+        new Float32Array(descriptor),
+        new Float32Array(e.descriptor)
+      );
+      if (d < bestDist) { bestDist = d; best = e; }
+    } catch(ex) {}
+  }
+  return best;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// MARK ATTENDANCE — RECOGNIZED (face-verified)
+// ═══════════════════════════════════════════════════════════════════
+function markAttRecognized(status) {
+  if (!recognizedEmployee) {
+    alert('Face not recognized. Please ensure you are registered.');
+    return;
+  }
+  var e = recognizedEmployee;
+  var now = new Date();
+  var record = buildRecord({
+    name: e.name,
+    empid: e.empid,
+    organisation: e.organisation,
+    brand: e.brand,
+    district: e.district,
+    designation: e.designation,
+    mobile: e.mobile || '',
+    status: status,
+    faceVerified: true,
+    gps: gpsData,
+    now: now
+  });
+  saveRecord(record);
+  showSuccess(record);
+  if (sheetUrl) sendToSheet(record);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// MARK ATTENDANCE — MANUAL (face not in system)
+// ═══════════════════════════════════════════════════════════════════
+function markAttManual(status) {
+  var org = document.getElementById('att-org').value;
+  var brand = document.getElementById('att-brand').value;
+  var district = document.getElementById('att-district').value;
+  var empid = document.getElementById('att-empid').value.trim();
+  var name = document.getElementById('att-name').value.trim();
+  var desig = document.getElementById('att-desig').value.trim();
+  var mobile = document.getElementById('att-mobile').value.trim();
+
+  if (!name || !empid || !org || !brand || !district) {
+    alert('Please fill: Organisation, Brand, District, Employee ID, and Name.');
+    return;
+  }
+  var now = new Date();
+  var record = buildRecord({
+    name: name, empid: empid, organisation: org,
+    brand: brand, district: district, designation: desig,
+    mobile: mobile, status: status, faceVerified: false,
+    gps: gpsData, now: now
+  });
+  saveRecord(record);
+  showSuccess(record);
+  if (sheetUrl) sendToSheet(record);
+}
+
+function buildRecord(d) {
+  var gps = d.gps || null;
+  return {
+    timestamp:    d.now.toLocaleString('en-IN'),
+    date:         d.now.toLocaleDateString('en-IN'),
+    time:         d.now.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true}),
+    name:         d.name,
+    empid:        d.empid,
+    organisation: d.organisation,
+    brand:        d.brand,
+    district:     d.district,
+    designation:  d.designation || '',
+    mobile:       d.mobile || '',
+    status:       d.status,
+    faceVerified: d.faceVerified,
+    latitude:     gps ? gps.lat      : '',
+    longitude:    gps ? gps.lng      : '',
+    accuracy:     gps ? gps.accuracy : ''
+  };
+}
+
+function saveRecord(record) {
+  logs.unshift(record);
+  localStorage.setItem('ap_log_v2', JSON.stringify(logs));
+  updateStats();
+}
+
+function showSuccess(r) {
+  document.getElementById('att-result').classList.remove('hidden');
+  document.getElementById('suc-icon').textContent = r.status === 'IN' ? '✅' : '🚪';
+  document.getElementById('suc-title').textContent =
+    r.status === 'IN' ? 'Checked IN Successfully!' : 'Checked OUT Successfully!';
+  document.getElementById('suc-sub').textContent =
+    r.name + (r.faceVerified ? ' · Face Verified ✓' : ' · Manual Entry');
+  document.getElementById('suc-id').textContent       = r.empid;
+  document.getElementById('suc-org').textContent      = r.organisation;
+  document.getElementById('suc-brand').textContent    = r.brand;
+  document.getElementById('suc-district').textContent = r.district;
+  document.getElementById('suc-time').textContent     = r.time;
+  document.getElementById('suc-date').textContent     = r.date;
+  document.getElementById('suc-lat').textContent      = r.latitude  || 'Not captured';
+  document.getElementById('suc-lng').textContent      = r.longitude || 'Not captured';
+  var gpsRow = document.getElementById('suc-gps-row');
+  if (r.latitude && r.longitude) {
+    var mapsUrl = 'https://maps.google.com/?q=' + r.latitude + ',' + r.longitude;
+    document.getElementById('suc-map-link').href = mapsUrl;
+    document.getElementById('suc-acc').textContent = 'GPS Accuracy: ±' + (r.accuracy || '?') + 'm';
+    gpsRow.style.display = '';
+  } else {
+    gpsRow.style.display = 'none';
+  }
+  document.getElementById('att-result').scrollIntoView({behavior:'smooth'});
+}
+
+function resetAttResult() {
+  document.getElementById('att-result').classList.add('hidden');
+  document.getElementById('att-recognized-card').style.display = 'none';
+  document.getElementById('att-manual-card').style.display = 'block';
+  document.getElementById('att-manual-warn').style.display = 'block';
+  setChip('fc-idle', 'No face detected — look at the camera');
+  enableManualButtons(false);
+  document.getElementById('btn-in-recognized').disabled = true;
+  document.getElementById('btn-out-recognized').disabled = true;
+  // Clear manual fields
+  ['att-org','att-brand','att-district','att-empid','att-name','att-desig','att-mobile'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// GOOGLE SHEETS
+// ═══════════════════════════════════════════════════════════════════
+function sendToSheet(data) {
+  if (!sheetUrl) return;
+  // Ensure GPS fields are present
+  var payload = Object.assign({}, data, {
+    latitude:  data.latitude  || '',
+    longitude: data.longitude || '',
+    accuracy:  data.accuracy  || ''
+  });
+  fetch(sheetUrl, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload)
+  }).catch(function(err) { console.log('Sheet sync error:', err); });
+}
+
+function saveSheetUrl() {
+  var url = document.getElementById('sheet-url').value.trim();
+  var msgEl = document.getElementById('url-msg');
+  if (!url.startsWith('https://script.google.com')) {
+    msgEl.textContent = '❌ Please enter a valid Google Apps Script URL.';
+    msgEl.style.color = 'var(--red)';
+    return;
+  }
+  sheetUrl = url;
+  localStorage.setItem('ap_sheet', url);
+  msgEl.textContent = '✅ Saved! Attendance will sync to Google Sheets.';
+  msgEl.style.color = 'var(--green)';
+}
+
+function copyScript() {
+  var code = document.getElementById('apps-script-code').textContent;
+  navigator.clipboard.writeText(code).then(function() {
+    alert('✅ Code copied! Paste into Google Apps Script editor.');
+  }).catch(function() {
+    alert('Could not auto-copy. Please select the code manually and copy.');
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// REGISTER — CAMERA
+// ═══════════════════════════════════════════════════════════════════
+function startRegCam() {
+  navigator.mediaDevices.getUserMedia({
+    video: {facingMode: 'user', width: {ideal: 640}, height: {ideal: 480}}
+  }).then(function(stream) {
+    regStream = stream;
+    var v = document.getElementById('reg-video');
+    v.srcObject = stream;
+    v.onloadedmetadata = function() {
+      document.getElementById('reg-cam-foot').textContent = 'Camera active — look straight ahead';
+      document.getElementById('btn-cap').disabled = false;
+    };
+  }).catch(function() {
+    document.getElementById('reg-cam-foot').textContent = '❌ Camera blocked — check permissions';
+  });
+}
+
+function captureReg() {
+  if (!modelsLoaded) {
+    alert('AI models still loading. Please wait.');
+    return;
+  }
+  var v = document.getElementById('reg-video');
+  if (!v.videoWidth) {
+    alert('Camera not started. Tap Camera first.');
+    return;
+  }
+  var snap = document.getElementById('reg-snap');
+  var ctx = snap.getContext('2d');
+  snap.width = v.videoWidth;
+  snap.height = v.videoHeight;
+  ctx.drawImage(v, 0, 0);
+  snap.classList.remove('hidden');
+  setMsg('reg-status', '🔍 Detecting face…');
+
+  faceapi.detectSingleFace(snap, new faceapi.TinyFaceDetectorOptions({inputSize: 320}))
+    .withFaceLandmarks()
+    .withFaceDescriptor()
+    .then(function(det) {
+      if (det) {
+        regDescriptor = Array.from(det.descriptor);
+        setMsg('reg-status', '✅ Face captured! Fill details below and tap Save.');
+        document.getElementById('btn-save').disabled = false;
+      } else {
+        setMsg('reg-status', '❌ No clear face detected. Improve lighting and look straight ahead.');
+        regDescriptor = null;
+        document.getElementById('btn-save').disabled = true;
+      }
+    });
+}
+
+function saveReg() {
+  var empid = document.getElementById('reg-empid').value.trim();
+  var name  = document.getElementById('reg-name').value.trim();
+  var org   = document.getElementById('reg-org').value;
+  var brand = document.getElementById('reg-brand').value;
+  var dist  = document.getElementById('reg-district').value;
+  var desig = document.getElementById('reg-desig').value.trim();
+
+  if (!empid || !name || !org || !brand || !dist || !desig) {
+    alert('Please fill: Employee ID, Name, Organisation, Brand, District, and Designation.');
+    return;
+  }
+  if (!regDescriptor) {
+    alert('Please capture and verify face first.');
+    return;
+  }
+
+  // Check duplicate ID
+  var existing = registered.findIndex(function(e) { return e.empid === empid; });
+  var empObj = {
+    empid: empid,
+    name: name,
+    organisation: org,
+    brand: brand,
+    district: dist,
+    designation: desig,
+    mobile: document.getElementById('reg-mobile').value.trim(),
+    email: document.getElementById('reg-email').value.trim(),
+    descriptor: regDescriptor,
+    registeredAt: new Date().toLocaleString('en-IN')
+  };
+
+  if (existing >= 0) {
+    if (!confirm('Employee ID ' + empid + ' already exists (' + registered[existing].name + '). Update their record?')) return;
+    registered[existing] = empObj;
+  } else {
+    registered.push(empObj);
+  }
+
+  localStorage.setItem('ap_reg_v2', JSON.stringify(registered));
+  regDescriptor = null;
+  document.getElementById('btn-save').disabled = true;
+  document.getElementById('reg-snap').classList.add('hidden');
+  setMsg('reg-status', '✅ ' + name + ' (' + empid + ') registered successfully!');
+
+  // Clear form
+  ['reg-empid','reg-name','reg-desig','reg-mobile','reg-email'].forEach(function(id) {
+    document.getElementById(id).value = '';
+  });
+  ['reg-org','reg-brand','reg-district'].forEach(function(id) {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('reg-brand').innerHTML = '<option value="">— Select Brand —</option>';
+  document.getElementById('reg-district').innerHTML = '<option value="">— Select District —</option>';
+
+  loadRegList();
+}
+
+function loadRegList() {
+  var query = (document.getElementById('reg-search') && document.getElementById('reg-search').value.toLowerCase()) || '';
+  document.getElementById('reg-count').textContent = registered.length;
+  var el = document.getElementById('reg-list');
+  var filtered = registered.filter(function(e) {
+    return !query || e.name.toLowerCase().includes(query) || e.empid.toLowerCase().includes(query);
+  });
+  if (!filtered.length) {
+    el.innerHTML = '<p class="ldr-txt" style="padding:14px">' +
+      (query ? 'No matches found.' : 'No employees registered yet') + '</p>';
+    return;
+  }
+  el.innerHTML = filtered.map(function(e) {
+    return '<div class="emp-chip">' +
+      '<div class="ec-info">' +
+        '<strong>' + e.name + '</strong>' +
+        '<span>' + e.empid + ' · ' + e.organisation + ' · ' + e.brand + ' · ' + e.district + '</span>' +
+      '</div>' +
+      '<button class="ec-del" onclick="removeReg(\'' + e.empid.replace(/'/g,"\'") + '\')">Remove</button>' +
+    '</div>';
+  }).join('');
+}
+
+function removeReg(id) {
+  var emp = registered.find(function(e) { return e.empid === id; });
+  if (!emp) return;
+  if (!confirm('Remove ' + emp.name + ' (' + id + ') from face registration?')) return;
+  registered = registered.filter(function(e) { return e.empid !== id; });
+  localStorage.setItem('ap_reg_v2', JSON.stringify(registered));
+  loadRegList();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// LOG
+// ═══════════════════════════════════════════════════════════════════
+function renderLog() {
+  var orgFilter = document.getElementById('log-filter-org').value;
+  var statusFilter = document.getElementById('log-filter-status').value;
+
+  var filtered = logs.filter(function(r) {
+    return (!orgFilter || r.organisation === orgFilter) &&
+           (!statusFilter || r.status === statusFilter);
+  });
+
+  document.getElementById('ls-total').textContent = filtered.length;
+  document.getElementById('ls-in').textContent = filtered.filter(function(r) { return r.status === 'IN'; }).length;
+  document.getElementById('ls-out').textContent = filtered.filter(function(r) { return r.status === 'OUT'; }).length;
+
+  var el = document.getElementById('log-list');
+  if (!filtered.length) {
+    el.innerHTML = '<p class="ldr-txt" style="padding:30px">No records match the filter.</p>';
+    return;
+  }
+  el.innerHTML = filtered.map(function(r) {
+    var isIn    = r.status === 'IN';
+    var gpsHtml = '';
+    if (r.latitude && r.longitude) {
+      var mapsUrl = 'https://maps.google.com/?q=' + r.latitude + ',' + r.longitude;
+      gpsHtml = '<div class="log-gps">📍 ' + r.latitude + ', ' + r.longitude +
+                (r.accuracy ? ' ±' + r.accuracy + 'm' : '') +
+                ' &nbsp;<a href="' + mapsUrl + '" target="_blank">🗺 Map</a></div>';
+    } else {
+      gpsHtml = '<div class="log-gps" style="color:var(--text3);opacity:0.5">📍 GPS not captured</div>';
+    }
+    return '<div class="log-item">' +
+      '<div class="log-av ' + (isIn ? 'av-in' : 'av-out') + '">' + (isIn ? '↗' : '↙') + '</div>' +
+      '<div class="log-body">' +
+        '<strong>' + r.name + '</strong>' +
+        '<span>' + r.empid + ' · ' + (r.brand || r.organisation || '') + ' · ' + (r.district || '') + ' · ' + r.time + (r.faceVerified ? ' ✓' : ' ⚠') + '</span>' +
+        gpsHtml +
+      '</div>' +
+      '<div class="log-badge ' + (isIn ? 'lb-in' : 'lb-out') + '">' + r.status + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function clearLog() {
+  if (!confirm('Clear ALL attendance records? This cannot be undone.')) return;
+  logs = [];
+  localStorage.setItem('ap_log_v2', '[]');
+  renderLog();
+  updateStats();
+}
+
+function exportCSV() {
+  if (!logs.length) { alert('No records to export.'); return; }
+  var headers = ['Timestamp','Date','Time','Name','Employee ID','Organisation','Brand','District','Designation','Mobile','Status','Face Verified','Latitude','Longitude','Accuracy (m)','Maps Link'];
+  var rows = logs.map(function(r) {
+    var mapsLink = (r.latitude && r.longitude)
+      ? 'https://maps.google.com/?q=' + r.latitude + ',' + r.longitude : '';
+    return [r.timestamp,r.date,r.time,r.name,r.empid,r.organisation||'',r.brand||'',r.district||'',
+            r.designation||'',r.mobile||'',r.status,r.faceVerified?'YES':'NO',
+            r.latitude||'',r.longitude||'',r.accuracy||'',mapsLink]
+      .map(function(v) { return '"' + String(v||'').replace(/"/g,'""') + '"'; })
+      .join(',');
+  });
+  var csv = [headers.join(',')].concat(rows).join('\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+  a.download = 'AP_Attendance_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// EXPORT / IMPORT REGISTRATIONS (backup)
+// ═══════════════════════════════════════════════════════════════════
+function exportRegistrations() {
+  if (!registered.length) { alert('No registrations to export.'); return; }
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(registered, null, 2)], {type:'application/json'}));
+  a.download = 'AP_Registrations_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+}
+
+function importRegistrations() {
+  document.getElementById('import-file').click();
+}
+
+function handleImport(event) {
+  var file = event.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var data = JSON.parse(e.target.result);
+      if (!Array.isArray(data)) throw new Error('Invalid format');
+      var merged = registered.slice();
+      var added = 0;
+      data.forEach(function(emp) {
+        if (!emp.empid || !emp.name) return;
+        var idx = merged.findIndex(function(r) { return r.empid === emp.empid; });
+        if (idx >= 0) merged[idx] = emp;
+        else { merged.push(emp); added++; }
+      });
+      registered = merged;
+      localStorage.setItem('ap_reg_v2', JSON.stringify(registered));
+      alert('✅ Imported ' + data.length + ' records (' + added + ' new, rest updated).');
+      loadRegList();
+    } catch(err) {
+      alert('❌ Invalid file. Please export from this app only.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+</script>
+</body>
+</html>
